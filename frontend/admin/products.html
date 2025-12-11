@@ -1,0 +1,132 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Products - Admin</title>
+  <style>
+    body{font-family:Arial,Helvetica,sans-serif;background:#f6f7fb;margin:0}
+    header{background:#111827;color:#fff;padding:12px 20px;display:flex;justify-content:space-between;align-items:center}
+    .wrap{padding:18px}
+    table{width:100%;border-collapse:collapse;background:#fff;border-radius:8px;overflow:hidden}
+    th,td{padding:10px;border-bottom:1px solid #eee}
+    input,select,textarea{width:100%;padding:8px;margin:6px 0;border:1px solid #ddd;border-radius:6px}
+    button{padding:8px 10px;border-radius:6px;border:0;background:#2563eb;color:#fff;cursor:pointer}
+    .row{display:flex;gap:12px}
+    .col{flex:1}
+  </style>
+</head>
+<body>
+  <header>
+    <div>Products Management</div>
+    <div>
+      <a href="dashboard.html" style="color:#fff;text-decoration:none;margin-right:12px">Dashboard</a>
+      <button id="logoutBtn">Logout</button>
+    </div>
+  </header>
+  <div class="wrap">
+    <h2>Create / Edit Product</h2>
+    <div class="row">
+      <div class="col">
+        <input id="pName" placeholder="Name" />
+        <input id="pCategory" placeholder="Category" />
+        <input id="pImage" placeholder="Image URL (assets/.. or http...)" />
+      </div>
+      <div class="col">
+        <input id="pPrice" placeholder="Price" type="number" step="0.01" />
+        <input id="pRating" placeholder="Rating" type="number" step="0.1" min="0" max="5" />
+        <textarea id="pDesc" placeholder="Description"></textarea>
+        <div style="display:flex;gap:8px">
+          <button id="createBtn">Create</button>
+          <button id="updateBtn" disabled>Update</button>
+        </div>
+      </div>
+    </div>
+
+    <h2 style="margin-top:18px">All Products</h2>
+    <table id="productsTable">
+      <thead><tr><th>Name</th><th>Category</th><th>Price</th><th>Image</th><th>Actions</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <script>
+    const API = "http://localhost:8080";
+    const token = localStorage.getItem("adminToken");
+    if (!token) location = "login.html";
+    const headers = { "Content-Type":"application/json", "Authorization": "Bearer " + token };
+
+    const tableBody = document.querySelector("#productsTable tbody");
+    let editingId = null;
+
+    document.getElementById("logoutBtn").onclick = ()=> { localStorage.removeItem("adminToken"); localStorage.removeItem("adminUser"); location="login.html"; };
+
+    async function loadProducts(){
+      const res = await fetch(`${API}/api/admin/products`, { headers });
+      const list = await res.json();
+      tableBody.innerHTML = "";
+      list.forEach(p => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td>${p.name}</td><td>${p.category}</td><td>₹${p.price}</td>
+          <td><img src="${p.image}" width="60"/></td>
+          <td>
+            <button onclick="editProduct('${p._id}')">Edit</button>
+            <button onclick="delProduct('${p._id}')">Delete</button>
+          </td>`;
+        tableBody.appendChild(tr);
+      });
+    }
+
+    window.editProduct = async (id) => {
+      const res = await fetch(`${API}/api/admin/products`, { headers });
+      const list = await res.json();
+      const p = list.find(x => x._id === id);
+      if (!p) return;
+      editingId = id;
+      document.getElementById("pName").value = p.name;
+      document.getElementById("pCategory").value = p.category;
+      document.getElementById("pImage").value = p.image;
+      document.getElementById("pPrice").value = p.price;
+      document.getElementById("pRating").value = p.rating || 5;
+      document.getElementById("pDesc").value = p.description || "";
+      document.getElementById("updateBtn").disabled = false;
+    };
+
+    window.delProduct = async (id) => {
+      if (!confirm("Delete product?")) return;
+      await fetch(`${API}/api/admin/products/${id}`, { method:"DELETE", headers });
+      await loadProducts();
+    };
+
+    document.getElementById("createBtn").onclick = async () => {
+      const body = {
+        name: document.getElementById("pName").value,
+        category: document.getElementById("pCategory").value,
+        image: document.getElementById("pImage").value,
+        price: parseFloat(document.getElementById("pPrice").value),
+        rating: parseFloat(document.getElementById("pRating").value),
+        description: document.getElementById("pDesc").value
+      };
+      const res = await fetch(`${API}/api/admin/products`, { method:"POST", headers, body: JSON.stringify(body) });
+      if(res.ok){ await loadProducts(); alert("Created"); }
+      else alert("Failed");
+    };
+
+    document.getElementById("updateBtn").onclick = async () => {
+      if(!editingId) return alert("Select a product to edit");
+      const body = {
+        name: document.getElementById("pName").value,
+        category: document.getElementById("pCategory").value,
+        image: document.getElementById("pImage").value,
+        price: parseFloat(document.getElementById("pPrice").value),
+        rating: parseFloat(document.getElementById("pRating").value),
+        description: document.getElementById("pDesc").value
+      };
+      const res = await fetch(`${API}/api/admin/products/${editingId}`, { method:"PUT", headers, body: JSON.stringify(body) });
+      if (res.ok) { await loadProducts(); alert("Updated"); editingId = null; document.getElementById("updateBtn").disabled=true; }
+      else alert("Failed update");
+    };
+
+    loadProducts();
+  </script>
+</body>
+</html>

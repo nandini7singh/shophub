@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ShopHub - Online Shopping</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-top">
+      <div class="logo">ShopHub</div>
+
+      <div class="search-wrap">
+        <input id="searchInput" type="search" placeholder="Search for products..." autocomplete="off" />
+        <div id="suggestions" class="suggestions"></div>
+        <button id="searchBtn" aria-label="Search">🔍</button>
+      </div>
+
+      <div class="header-links">
+        <button id="darkToggle" class="icon-btn">🌙</button>
+        <a href="#" id="accountBtn" class="link">Account</a>
+        <button id="wishlistBtn" class="link">
+          Wishlist <span id="wishlistCount">0</span>
+        </button>
+        <button id="cartBtn" class="link">
+          Cart <span id="cartCount">0</span>
+        </button>
+        <button id="adminBtn" class="link">Admin</button>
+      </div>
+    </div>
+
+    <nav class="nav-bar">
+      <a href="#" onclick="applyCategory('all')">All</a>
+      <a href="#" onclick="applyCategory('electronics')">Electronics</a>
+      <a href="#" onclick="applyCategory('fashion')">Fashion</a>
+      <a href="#" onclick="applyCategory('home')">Home & Kitchen</a>
+      <a href="#" onclick="applyCategory('books')">Books</a>
+      <a href="#" onclick="applyCategory('sports')">Sports</a>
+      <a href="#" onclick="applyCategory('toys')">Toys</a>
+    </nav>
+  </header>
+
+  <!-- MAIN -->
+  <main class="container">
+    <!-- Hero / Carousel -->
+    <section class="hero">
+      <div class="carousel">
+        <button class="carousel-prev" aria-label="Previous">‹</button>
+        <div class="carousel-track" id="carouselTrack">
+          <!-- Slides injected by JS -->
+        </div>
+        <button class="carousel-next" aria-label="Next">›</button>
+      </div>
+    </section>
+
+    <!-- Layout: Filters + Products -->
+    <div class="layout">
+      <!-- FILTERS / LEFT SIDEBAR -->
+      <aside class="filters">
+        <h3>Filters</h3>
+
+        <label class="filter-label">Price</label>
+        <div class="range-row">
+          <input id="minPrice" type="number" placeholder="Min" />
+          <input id="maxPrice" type="number" placeholder="Max" />
+        </div>
+
+        <label class="filter-label">Minimum rating</label>
+        <select id="minRating">
+          <option value="0">Any</option>
+          <option value="3">3+</option>
+          <option value="4">4+</option>
+          <option value="4.5">4.5+</option>
+        </select>
+
+        <label class="filter-label">Sort by</label>
+        <select id="sortSelect">
+          <option value="default">Recommended</option>
+          <option value="price-asc">Price: Low → High</option>
+          <option value="price-desc">Price: High → Low</option>
+          <option value="rating-desc">Rating</option>
+          <option value="name-asc">Name A → Z</option>
+        </select>
+
+        <div class="filter-actions">
+          <button id="applyFiltersBtn">Apply</button>
+          <button id="clearFiltersBtn" class="secondary">Clear</button>
+        </div>
+
+        <h4>Recently Viewed</h4>
+        <div id="recentViewed" class="recent-list"></div>
+
+        <h4>Your Wishlist</h4>
+        <div id="wishlistList" class="recent-list small"></div>
+      </aside>
+
+      <!-- PRODUCTS / RIGHT SIDE -->
+      <section class="main-content">
+        <div class="controls-row">
+          <h2 id="productsTitle">Featured Products</h2>
+          <div class="view-controls">
+            <label>Show
+              <select id="perPage">
+                <option value="8">8</option>
+                <option value="12" selected>12</option>
+                <option value="24">24</option>
+              </select>
+            </label>
+            <span id="resultCount"></span>
+          </div>
+        </div>
+
+        <div id="productsGrid" class="products-grid"></div>
+
+        <div class="pagination" id="pagination"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-inner">
+      <div>
+        <h4>Get to Know Us</h4>
+        <a href="#">About</a>
+        <a href="#">Careers</a>
+      </div>
+      <div>
+        <h4>Customer Service</h4>
+        <a href="#">Returns</a>
+        <a href="#">Shipping</a>
+      </div>
+      <div>
+        <h4>Connect</h4>
+        <a href="#">Instagram</a>
+        <a href="#">Twitter</a>
+      </div>
+    </div>
+    <div class="footer-bottom">&copy; 2024 ShopHub</div>
+  </footer>
+
+  <!-- CART SIDEBAR -->
+  <div class="overlay" id="overlay"></div>
+  <aside id="cartSidebar" class="cart-sidebar" aria-hidden="true">
+    <div class="cart-header">
+      <h3>Shopping Cart</h3>
+      <button class="close-cart" id="closeCartBtn">✕</button>
+    </div>
+    <div id="cartItems" class="cart-items"></div>
+    <div id="cartSummary" class="cart-summary">
+      <div class="cart-total">Total: ₹ <span id="cartTotal">0.00</span></div>
+      <button id="checkoutBtn" class="checkout-btn">Proceed to Checkout</button>
+    </div>
+  </aside>
+
+  <!-- PRODUCT DETAIL MODAL -->
+  <div id="productModal" class="modal" aria-hidden="true">
+    <div class="modal-content">
+      <button class="modal-close" id="closeProductModal">✕</button>
+      <div id="productModalInner"></div>
+    </div>
+  </div>
+
+  <!-- ADMIN MODAL -->
+  <div id="adminModal" class="modal" aria-hidden="true">
+    <div class="modal-content">
+      <button class="modal-close" id="closeAdminModal">✕</button>
+      <h3>Admin - Add Product</h3>
+      <form id="adminForm">
+        <label>Title
+          <input id="adminTitle" required />
+        </label>
+        <label>Category
+          <input id="adminCategory" required />
+        </label>
+        <label>Price (₹)
+          <input id="adminPrice" type="number" step="0.01" required />
+        </label>
+        <label>Rating
+          <input id="adminRating" type="number" step="0.1" min="0" max="5" value="4.5" required />
+        </label>
+        <label>Image file name (inside assets/)
+          <input id="adminImage" placeholder="e.g. newproduct.jpg" />
+        </label>
+        <button type="submit">Add Product</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- CHECKOUT MODAL (SIMULATED PAYMENT) -->
+  <div id="checkoutModal" class="modal" aria-hidden="true">
+    <div class="modal-content">
+      <button class="modal-close" id="closeCheckoutModal">✕</button>
+      <h3>Checkout</h3>
+      <div id="checkoutSummary" style="margin-bottom:12px;"></div>
+      <label>Payment method
+        <select id="paymentMethod">
+          <option value="card">Card</option>
+          <option value="upi">UPI</option>
+          <option value="cod">Cash on delivery</option>
+        </select>
+      </label>
+      <button id="confirmPayment">Confirm Payment</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

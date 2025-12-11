@@ -1,0 +1,80 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Admin Dashboard - ShopHub</title>
+  <style>
+    body{font-family:Arial,Helvetica,sans-serif;margin:0;background:#f6f7fb}
+    header{background:#111827;color:#fff;padding:12px 20px;display:flex;justify-content:space-between;align-items:center}
+    .container{padding:20px}
+    .cards{display:flex;gap:16px}
+    .card{background:#fff;padding:18px;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.06);min-width:180px}
+    a.btn{display:inline-block;padding:8px 12px;background:#2563eb;color:#fff;border-radius:6px;text-decoration:none;margin-top:12px}
+  </style>
+</head>
+<body>
+  <header>
+    <div>ShopHub Admin</div>
+    <div>
+      <span id="adminName"></span>
+      <button id="logoutBtn" style="margin-left:12px">Logout</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <h1>Dashboard</h1>
+
+    <div class="cards">
+      <div class="card">
+        <h3 id="totalProducts">-</h3>
+        <div>Products</div>
+        <a class="btn" href="products.html">Manage Products</a>
+      </div>
+
+      <div class="card">
+        <h3 id="totalOrders">-</h3>
+        <div>Orders</div>
+        <a class="btn" href="orders.html">Manage Orders</a>
+      </div>
+
+      <div class="card">
+        <h3 id="totalRevenue">-</h3>
+        <div>Revenue (approx)</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API = "http://localhost:8080";
+    const token = localStorage.getItem("adminToken");
+    if (!token) location = "login.html";
+    const headers = { "Content-Type":"application/json", "Authorization": "Bearer " + token };
+
+    document.getElementById("adminName").textContent = JSON.parse(localStorage.getItem("adminUser"))?.name || "";
+
+    document.getElementById("logoutBtn").onclick = () => {
+      localStorage.removeItem("adminToken");
+      localStorage.removeItem("adminUser");
+      location = "login.html";
+    };
+
+    async function loadStats() {
+      try {
+        const [pRes, oRes] = await Promise.all([
+          fetch(`${API}/api/admin/products`, { headers }),
+          fetch(`${API}/api/admin/orders`, { headers })
+        ]);
+        const products = await pRes.json();
+        const orders = await oRes.json();
+        document.getElementById("totalProducts").textContent = products.length;
+        document.getElementById("totalOrders").textContent = orders.length;
+        const revenue = orders.reduce((s,o)=> s + (o.amount || 0), 0);
+        document.getElementById("totalRevenue").textContent = "₹" + revenue.toFixed(2);
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    loadStats();
+  </script>
+</body>
+</html>
