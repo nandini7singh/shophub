@@ -2,8 +2,8 @@
 const express = require("express");
 const router = express.Router();
 const adminController = require("../controllers/adminController");
-const productsCtrl = require("../controllers/adminProductsController");
-const ordersCtrl = require("../controllers/adminOrdersController");
+const productsCtrl = require("../controllers/adminProductController");
+const ordersCtrl = require("../controllers/adminOrderController");
 const adminAuth = require("../middleware/adminAuth");
 
 // login & optional seed
