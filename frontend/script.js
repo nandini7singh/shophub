@@ -1,7 +1,5 @@
-localStorage.removeItem("shophub_products_v1");
-
 // ================= BASE PRODUCT DATA =================
-const DEFAULT_PRODUCTS = [
+let product = [
   { id:1,  name:"Wireless Headphones",  category:"electronics", price:3999,  rating:4.5, image:"assets/ear_Headphones.jpg" },
   { id:2,  name:"Smart Watch",          category:"electronics", price:2999,  rating:4.3, image:"assets/smart_watches.jpg" },
   { id:3,  name:"Laptop",               category:"electronics", price:80999, rating:4.7, image:"assets/laptop.jpg" },

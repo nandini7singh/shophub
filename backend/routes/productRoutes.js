@@ -1,9 +1,9 @@
 const express = require("express");
 const router = express.Router();
-const { getProducts, addProduct } = require("../controllers/productController");
+const { getAllProducts, addProduct } = require("../controllers/productController");
 
 // GET ALL
-router.get("/", getProducts);
+router.get("/", getAllProducts);
 
 // ADD PRODUCT
 router.post("/", addProduct);

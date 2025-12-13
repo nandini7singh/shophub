@@ -14,7 +14,10 @@ connectDB();
 
 // normal routes (your existing ones)
 app.use("/api/auth", require("./routes/authRoutes"));
-app.use("/api/products", require("./routes/productRoutes"));
+
+const productRoutes = require("./routes/productRoutes");
+app.use("/api/products", productRoutes);
+
 app.use("/api/orders", require("./routes/orderRoutes"));
 app.use("/api/payment", require("./routes/paymentRoutes"));
 
