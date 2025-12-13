@@ -1,3 +1,5 @@
+localStorage.removeItem("shophub_products_v1");
+
 // ================= BASE PRODUCT DATA =================
 const DEFAULT_PRODUCTS = [
   { id:1,  name:"Wireless Headphones",  category:"electronics", price:3999,  rating:4.5, image:"assets/ear_Headphones.jpg" },
